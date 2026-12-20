@@ -8,9 +8,12 @@ require 'vcr'
 # in ./support/ and its subdirectories.
 Dir["#{File.dirname(__FILE__)}/support/**/*.rb"].each { |f| require f }
 
-FioAPI.token = 'somelongtoken'
-
 RSpec.configure do |config|
+  config.order = :random
+  Kernel.srand config.seed
+
+  # The token is global, so reset it in case another example changed it.
+  config.before { FioAPI.token = 'somelongtoken' }
 end
 
 VCR.configure do |config|
