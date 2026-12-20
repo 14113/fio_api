@@ -33,15 +33,14 @@ http_interactions:
         Content-Type:
           - application/json;charset=UTF-8
         Content-Length:
-          - "1253"
+          - "1249"
         X-Frame-Options:
           - SAMEORIGIN
         Strict-Transport-Security:
           - max-age=31536000
       body:
-        encoding: ASCII-8BIT
-        string: !binary |-
-          eyJhY2NvdW50U3RhdGVtZW50Ijp7ImluZm8iOnsiYWNjb3VudElkIjoiMjMwMDMxODY1MCIsImJhbmtJZCI6IjIwMTAiLCJjdXJyZW5jeSI6IkNaSyIsImliYW4iOiJDWjc5MjAxMDAwMDAwMDIzMDAzMTg2NTAiLCJiaWMiOiJGSU9CQ1pQUFhYWCIsIm9wZW5pbmdCYWxhbmNlIjowLjAwLCJjbG9zaW5nQmFsYW5jZSI6MTAwLjAwLCJkYXRlU3RhcnQiOiIyMDExLTAxLTAxKzAxMDAiLCJkYXRlRW5kIjoiMjAxMi0xMS0yNSswMTAwIiwieWVhckxpc3QiOm51bGwsImlkTGlzdCI6bnVsbCwiaWRGcm9tIjoxMTYwNTE1NjY5LCJpZFRvIjoxMTYwNTE1NjY5LCJpZExhc3REb3dubG9hZCI6bnVsbH0sInRyYW5zYWN0aW9uTGlzdCI6eyJ0cmFuc2FjdGlvbiI6W3siY29sdW1uMjIiOnsidmFsdWUiOjExNjA1MTU2NjksIm5hbWUiOiJJRCBwb2h5YnUiLCJpZCI6MjJ9LCJjb2x1bW4wIjp7InZhbHVlIjoiMjAxMi0xMC0xOCswMjAwIiwibmFtZSI6IkRhdHVtIiwiaWQiOjB9LCJjb2x1bW4xIjp7InZhbHVlIjoxMDAuMDAsIm5hbWUiOiJPYmplbSIsImlkIjoxfSwiY29sdW1uMTQiOnsidmFsdWUiOiJDWksiLCJuYW1lIjoiTcSbbmEiLCJpZCI6MTR9LCJjb2x1bW4yIjp7InZhbHVlIjoiMjYwMDE3MDIwNSIsIm5hbWUiOiJQcm90acO6xI1ldCIsImlkIjoyfSwiY29sdW1uMTAiOnsidmFsdWUiOiJNYXJ0aW7DrWssIEFkYW0iLCJuYW1lIjoiTsOhemV2IHByb3Rpw7rEjXR1IiwiaWQiOjEwfSwiY29sdW1uMyI6eyJ2YWx1ZSI6IjIwMTAiLCJuYW1lIjoiS8OzZCBiYW5reSIsImlkIjozfSwiY29sdW1uMTIiOnsidmFsdWUiOiJGaW8gYmFua2EsIGEucy4iLCJuYW1lIjoiTsOhemV2IGJhbmt5IiwiaWQiOjEyfSwiY29sdW1uNCI6bnVsbCwiY29sdW1uNSI6bnVsbCwiY29sdW1uNiI6bnVsbCwiY29sdW1uNyI6bnVsbCwiY29sdW1uMTYiOnsidmFsdWUiOiJNaW5pbGFuaSB2a2xhZCBwcm8gRklPIiwibmFtZSI6IlpwcsOhdmEgcHJvIHDFmcOtamVtY2UiLCJpZCI6MTZ9LCJjb2x1bW44Ijp7InZhbHVlIjoiUMWZw61qZW0gcMWZZXZvZGVtIHV2bml0xZkgYmFua3kiLCJuYW1lIjoiVHlwIiwiaWQiOjh9LCJjb2x1bW45IjpudWxsLCJjb2x1bW4xOCI6bnVsbCwiY29sdW1uMjUiOnsidmFsdWUiOiJNaW5pbGFuaSB2a2xhZCBwcm8gRklPIiwibmFtZSI6IktvbWVudMOhxZkiLCJpZCI6MjV9LCJjb2x1bW4yNiI6bnVsbCwiY29sdW1uMTciOnsidmFsdWUiOjIxNjM3MzEwNTEsIm5hbWUiOiJJRCBwb2t5bnUiLCJpZCI6MTd9fV19fX0=
+        encoding: UTF-8
+        string: '{"accountStatement":{"info":{"accountId":"1111111111","bankId":"2010","currency":"CZK","iban":"CZ2820100000001111111111","bic":"FIOBCZPPXXX","openingBalance":0.00,"closingBalance":100.00,"dateStart":"2011-01-01+0100","dateEnd":"2012-11-25+0100","yearList":null,"idList":null,"idFrom":1000000001,"idTo":1000000001,"idLastDownload":null},"transactionList":{"transaction":[{"column22":{"value":1000000001,"name":"ID pohybu","id":22},"column0":{"value":"2012-10-18+0200","name":"Datum","id":0},"column1":{"value":100.00,"name":"Objem","id":1},"column14":{"value":"CZK","name":"Měna","id":14},"column2":{"value":"2222222222","name":"Protiúčet","id":2},"column10":{"value":"Novák, Jan","name":"Název protiúčtu","id":10},"column3":{"value":"2010","name":"Kód banky","id":3},"column12":{"value":"Fio banka, a.s.","name":"Název banky","id":12},"column4":null,"column5":null,"column6":null,"column7":null,"column16":{"value":"Minilani vklad pro FIO","name":"Zpráva pro příjemce","id":16},"column8":{"value":"Příjem převodem uvnitř banky","name":"Typ","id":8},"column9":null,"column18":null,"column25":{"value":"Minilani vklad pro FIO","name":"Komentář","id":25},"column26":null,"column17":{"value":1000000002,"name":"ID pokynu","id":17}}]}}}'
       http_version:
     recorded_at: Sat, 02 Jun 2018 21:19:19 GMT
 recorded_with: VCR 4.0.0
