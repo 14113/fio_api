@@ -5,6 +5,8 @@ module FioAPI
     include HTTParty
 
     base_uri 'https://fioapi.fio.cz/v1/rest/'
+    # The API does not redirect, and following a redirect could send payments elsewhere
+    follow_redirects false
 
     class << self
       # Default token for all requests

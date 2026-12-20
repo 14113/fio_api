@@ -20,19 +20,19 @@ module FioAPI
     end
 
     def import
-      self.request ||= FioAPI::Request.post(path, headers: headers, body: { 'file' => file }, parser: FioAPI::ImportResponseDeserializer)
+      self.request ||= post_payments
       self.response ||= deserialize_response
       request
     end
 
     def success?
-      response.status.error_code.zero?
+      response.status.error_code.zero? && response.status.status == 'ok'
     end
 
     # The bank also accepts payments with a warning, e.g. when the payment currency differs
     # from the account currency. Such an import is not a success?, but must not be sent again.
     def accepted?
-      success? || response.status.status == 'warning'
+      [0, 2].include?(response.status.error_code) && %w[ok warning].include?(response.status.status)
     end
 
     private
@@ -59,11 +59,15 @@ module FioAPI
       FioAPI::Payments::Xml::Root.new(payments).build
     end
 
-    def file
-      file = Tempfile.new('fio')
-      file.write xml
-      file.rewind
-      file
+    # The XML is uploaded as a file, which is deleted right after the request
+    def post_payments
+      url = path
+      content = xml
+      Tempfile.create('fio', binmode: true) do |file|
+        file.write(content)
+        file.rewind
+        FioAPI::Request.post(url, headers: headers, body: { 'file' => file }, parser: FioAPI::ImportResponseDeserializer)
+      end
     end
   end
 end

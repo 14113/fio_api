@@ -25,6 +25,7 @@ Gem::Specification.new do |spec|
   spec.extra_rdoc_files = %w[LICENSE.txt README.rdoc]
   spec.require_paths = ['lib']
 
-  spec.add_dependency 'httparty', '>= 0.16.2', '< 1'
+  spec.add_dependency 'httparty', '>= 0.24', '< 1'
+  spec.add_dependency 'multi_xml', '>= 0.5.2', '< 1'
   spec.add_dependency 'nokogiri', '>= 1.10', '< 2'
 end

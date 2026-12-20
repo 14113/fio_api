@@ -103,6 +103,20 @@ describe FioAPI::Payment do
       expect(@service).not_to be_success
     end
 
+    {
+      'a code that is not a number' => %w[abc error],
+      'a fatal status with code 0' => %w[0 fatal],
+      'code 0 without a status' => ['0', nil],
+      'a repeated code' => ['0</errorCode><errorCode>0', 'ok']
+    }.each do |name, (code, state)|
+      it "should not be accepted for #{name}" do
+        import(result("<errorCode>#{code}</errorCode>#{"<status>#{state}</status>" if state}"))
+
+        expect(@service).not_to be_accepted
+        expect(@service).not_to be_success
+      end
+    end
+
     it 'should not be accepted when the bank sends an error' do
       import(result('<errorCode>1</errorCode><status>error</status>'))
 
@@ -131,6 +145,30 @@ describe FioAPI::Payment do
       expect(@service).not_to be_success
       expect(status).to have_attributes(error_code: 409, error_message: /every 30 seconds/)
     end
+  end
+
+  it 'should delete the uploaded file after the request' do
+    stub_request(:post, %r{/import/}).to_return(status: 200, body: '')
+    path = nil
+    allow(Tempfile).to receive(:create).and_wrap_original do |create, *args, **options, &block|
+      create.call(*args, **options) do |file|
+        path = file.path
+        block.call(file)
+      end
+    end
+
+    @service.import
+    expect(path).not_to be_nil
+    expect(File.exist?(path)).to be false
+  end
+
+  it 'should not follow redirects that would send the payments elsewhere' do
+    stub_request(:post, %r{/import/}).to_return(status: 307, headers: { 'Location' => 'http://example.com/' })
+
+    @service.import
+    expect(@service.response.status.error_code).to eq 307
+    expect(@service).not_to be_accepted
+    expect(a_request(:post, 'http://example.com/')).not_to have_been_made
   end
 
   it 'should send the import with its own token' do

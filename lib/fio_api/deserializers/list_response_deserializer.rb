@@ -5,6 +5,8 @@ module FioAPI
   # Deserializer responsible for response json deserializing. Should construct object with account and transactions attributes.
   #
   class ListResponseDeserializer < HTTParty::Parser
+    include FioAPI::DeserializerHelpers
+
     attr_accessor :account, :transactions
 
     # Parse json
@@ -14,7 +16,7 @@ module FioAPI
     #
     def parse
       deserialize super
-    rescue JSON::ParserError
+    rescue *PARSE_ERRORS
       raise FioAPI::InvalidJsonResponse
     end
 
@@ -28,15 +30,21 @@ module FioAPI
     #   New object with account and transactions attributes
     #
     def deserialize(json)
-      raise FioAPI::InvalidJsonResponse, json if json.is_a?(String)
-      raise FioAPI::InvalidJsonResponse unless json.nil? || json.is_a?(Hash)
-
-      self.account = deserialize_account(json&.dig('accountStatement', 'info') || {})
-      self.transactions = deserialize_transactions(json&.dig('accountStatement', 'transactionList', 'transaction'))
+      statement = account_statement(json)
+      self.account = deserialize_account(nested_hash(statement, 'info') || {})
+      self.transactions = deserialize_transactions(nested_hash(statement, 'transactionList')&.fetch('transaction', nil))
       self
     end
 
     private
+
+    # An empty body, e.g. after setting the last fetch, has no statement. Any other body must have one.
+    # The body is not part of the error message, because it can contain account data.
+    def account_statement(json)
+      return if json.nil? || json == {}
+
+      nested_hash(json, 'accountStatement') || raise(FioAPI::InvalidJsonResponse)
+    end
 
     # Deserialize account info
     # == Parameters:
@@ -70,29 +78,33 @@ module FioAPI
     # == Returns:
     #   Array of transactions
     def deserialize_transactions(transactions_json)
-      Array(transactions_json).map do |trans_json|
+      as_array(transactions_json).grep(Hash).map do |trans_json|
         FioAPI::Transaction.new(
-          transaction_id: trans_json.dig('column22', 'value'),
-          date: trans_json.dig('column0', 'value'),
-          amount: trans_json.dig('column1', 'value'),
-          currency: trans_json.dig('column14', 'value'),
-          account: trans_json.dig('column2', 'value'),
-          account_name: trans_json.dig('column10', 'value'),
-          bank_code: trans_json.dig('column3', 'value'),
-          bank_name: trans_json.dig('column12', 'value'),
-          ks: trans_json.dig('column4', 'value'),
-          vs: trans_json.dig('column5', 'value'),
-          ss: trans_json.dig('column6', 'value'),
-          user_identification: trans_json.dig('column7', 'value'),
-          message_for_recipient: trans_json.dig('column16', 'value'),
-          transaction_type: trans_json.dig('column8', 'value'),
-          sender: trans_json.dig('column9', 'value'),
-          detail_info: trans_json.dig('column18', 'value'),
-          comment: trans_json.dig('column25', 'value'),
-          bic: trans_json.dig('column26', 'value'),
-          action_id: trans_json.dig('column17', 'value')
+          transaction_id: column_value(trans_json, 'column22'),
+          date: column_value(trans_json, 'column0'),
+          amount: column_value(trans_json, 'column1'),
+          currency: column_value(trans_json, 'column14'),
+          account: column_value(trans_json, 'column2'),
+          account_name: column_value(trans_json, 'column10'),
+          bank_code: column_value(trans_json, 'column3'),
+          bank_name: column_value(trans_json, 'column12'),
+          ks: column_value(trans_json, 'column4'),
+          vs: column_value(trans_json, 'column5'),
+          ss: column_value(trans_json, 'column6'),
+          user_identification: column_value(trans_json, 'column7'),
+          message_for_recipient: column_value(trans_json, 'column16'),
+          transaction_type: column_value(trans_json, 'column8'),
+          sender: column_value(trans_json, 'column9'),
+          detail_info: column_value(trans_json, 'column18'),
+          comment: column_value(trans_json, 'column25'),
+          bic: column_value(trans_json, 'column26'),
+          action_id: column_value(trans_json, 'column17')
         )
       end
+    end
+
+    def column_value(transaction_json, column)
+      nested_hash(transaction_json, column)&.fetch('value', nil)
     end
   end
 end

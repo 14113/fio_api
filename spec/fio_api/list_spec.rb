@@ -120,11 +120,62 @@ describe FioAPI::List do
       expect { @list.from_last_fetch }.to raise_error(FioAPI::InvalidJsonResponse)
     end
 
+    it 'should raise InvalidJsonResponse without the body when a successful response has no statement' do
+      stub_bank(status: 200, body: '<response><result><errorCode>0</errorCode></result></response>', headers: { 'Content-Type' => 'text/xml' })
+      expect { @list.from_last_fetch }.to raise_error(FioAPI::InvalidJsonResponse, 'Invalid JSON response')
+
+      stub_bank(status: 200, body: '<response><result>', headers: { 'Content-Type' => 'text/xml' })
+      expect { @list.from_last_fetch }.to raise_error(FioAPI::InvalidJsonResponse)
+
+      stub_bank(status: 200, body: '{"accountStatement":"secret"}', headers: json)
+      expect { @list.from_last_fetch }.to raise_error(FioAPI::InvalidJsonResponse, 'Invalid JSON response')
+    end
+
+    it 'should skip parts of a statement that have an unexpected shape' do
+      body = '{"accountStatement":{"info":"x","transactionList":{"transaction":["x",{"column22":"x","column1":{"value":5}}]}}}'
+      stub_bank(status: 200, body: body, headers: json)
+
+      transactions = @list.from_last_fetch.transactions
+      expect(transactions.map { |transaction| [transaction.transaction_id, transaction.amount] }).to eq [[nil, 5]]
+    end
+
+    it 'should not follow redirects' do
+      stub_bank(status: 302, headers: { 'Location' => 'http://example.com/' })
+
+      expect { @list.from_last_fetch }.to raise_error(FioAPI::ResponseError) { |error| expect(error.http_status).to eq 302 }
+      expect(a_request(:get, 'http://example.com/')).not_to have_been_made
+    end
+
     it 'should prefer its own token over the global one' do
       request = stub_bank(token: 'own', status: 200, body: empty_listing, headers: json)
 
       FioAPI::List.new(token: 'own').from_last_fetch
       expect(request).to have_been_requested
+    end
+  end
+
+  describe 'request parameters' do
+    let(:url) { %r{\Ahttps://fioapi\.fio\.cz/v1/rest/} }
+
+    before { stub_request(:get, url).to_return(status: 200, body: '') }
+
+    it 'should send times and date times as dates' do
+      @list.by_date_range(Time.new(2026, 12, 1, 23, 30), DateTime.new(2026, 12, 2, 10))
+      expect(a_request(:get, "https://fioapi.fio.cz/v1/rest/periods/#{FioAPI.token}/2026-12-01/2026-12-02/transactions.json")).to have_been_made
+    end
+
+    it 'should escape values, so that they can not change the path' do
+      @list.set_last_fetch_id('1/../x?y#z')
+      expect(a_request(:get, "https://fioapi.fio.cz/v1/rest/set-last-id/#{FioAPI.token}/1%2F..%2Fx%3Fy%23z/")).to have_been_made
+    end
+
+    it 'should not let an invalid URL quote the token' do
+      allow(FioAPI::Request).to receive(:get).and_raise(URI::InvalidURIError, "bad URI: /last/#{FioAPI.token}/")
+
+      expect { @list.from_last_fetch }.to raise_error(FioAPI::InvalidRequestError) do |error|
+        expect(error.cause).to be_nil
+        expect(error.full_message).not_to include FioAPI.token
+      end
     end
   end
 
