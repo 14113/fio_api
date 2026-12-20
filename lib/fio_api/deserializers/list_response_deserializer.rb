@@ -14,6 +14,8 @@ module FioAPI
     #
     def parse
       deserialize super
+    rescue JSON::ParserError
+      raise FioAPI::InvalidJsonResponse
     end
 
     # Deserialize json
@@ -43,20 +45,20 @@ module FioAPI
     #   Account object
     def deserialize_account(account_json)
       FioAPI::Account.new(
-        account_id:       account_json.dig('accountId'),
-        bank_id:          account_json.dig('bankId'),
-        currency:         account_json.dig('currency'),
-        iban:             account_json.dig('iban'),
-        bic:              account_json.dig('bic'),
-        opening_balance:  account_json.dig('openingBalance'),
-        closing_balance:  account_json.dig('closingBalance'),
-        date_start:       account_json.dig('dateStart'),
-        date_end:         account_json.dig('dateEnd'),
-        year_list:        account_json.dig('yearList'),
-        id_list:          account_json.dig('idList'),
-        id_from:          account_json.dig('idFrom'),
-        id_to:            account_json.dig('idTo'),
-        id_last_download: account_json.dig('idLastDownload')
+        account_id:       account_json['accountId'],
+        bank_id:          account_json['bankId'],
+        currency:         account_json['currency'],
+        iban:             account_json['iban'],
+        bic:              account_json['bic'],
+        opening_balance:  account_json['openingBalance'],
+        closing_balance:  account_json['closingBalance'],
+        date_start:       account_json['dateStart'],
+        date_end:         account_json['dateEnd'],
+        year_list:        account_json['yearList'],
+        id_list:          account_json['idList'],
+        id_from:          account_json['idFrom'],
+        id_to:            account_json['idTo'],
+        id_last_download: account_json['idLastDownload']
       )
     end
 

@@ -42,9 +42,9 @@ module FioAPI
       return FioAPI::Payments::Status.new(error_code: 500) unless response_json
 
       FioAPI::Payments::Status.new(
-        error_code: response_json.dig('errorCode').to_i,
-        error_message: response_json.dig('message').to_s,
-        id_instruction: response_json.dig('idInstruction').to_i,
+        error_code: response_json['errorCode'].to_i,
+        error_message: response_json['message'].to_s,
+        id_instruction: response_json['idInstruction'].to_i,
         sum_credit: response_json.dig('sums', 'sum', 'sumCredit').to_f,
         sum_debet: response_json.dig('sums', 'sum', 'sumDebet').to_f
       )

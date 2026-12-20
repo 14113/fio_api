@@ -1,14 +1,19 @@
 module FioAPI
   # Base class for submit payments and waiting for authorization
+  #
+  # Uses FioAPI.token unless it gets its own one: FioAPI::Payment.new(payments, token: '...')
   class Payment
+    include FioAPI::Token
+
     attr_accessor :request, :response, :payments
 
-    def initialize(payments)
+    def initialize(payments, **options)
       @payments = [payments].flatten
+      self.token = options.fetch(:token) if options.key?(:token)
     end
 
     def path
-      "/import/?token=#{FioAPI.token}&type=xml"
+      "/import/?token=#{token}&type=xml"
     end
 
     def import

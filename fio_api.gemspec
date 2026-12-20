@@ -18,6 +18,8 @@ Gem::Specification.new do |spec|
     'bug_tracker_uri' => "#{spec.homepage}/issues"
   }
 
+  spec.required_ruby_version = '>= 3.3'
+
   spec.files = Dir.chdir(__dir__) { Dir['lib/**/*.rb'] + %w[LICENSE.txt README.rdoc] }
   spec.extra_rdoc_files = %w[LICENSE.txt README.rdoc]
   spec.require_paths = ['lib']

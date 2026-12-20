@@ -1,6 +1,8 @@
 require 'nokogiri'
 require 'tempfile'
 require 'fio_api/version'
+require 'fio_api/errors'
+require 'fio_api/token'
 require 'fio_api/base'
 require 'fio_api/account'
 require 'fio_api/transaction'
@@ -13,7 +15,6 @@ require 'fio_api/payments/xml/root'
 require 'fio_api/payments/xml/item'
 require 'fio_api/deserializers/list_response_deserializer'
 require 'fio_api/deserializers/import_response_deserializer'
-require 'fio_api/errors/invalid_json_response'
 
 module FioAPI
   # Set API token for requests

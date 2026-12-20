@@ -1,11 +1,6 @@
 AllCops:
   NewCops: disable
   SuggestExtensions: false
-  TargetRubyVersion: 3.3
-
-# The minimum supported Ruby version has not been decided yet.
-Gemspec/RequiredRubyVersion:
-  Enabled: false
 
 Layout/HashAlignment:
   EnforcedColonStyle:
@@ -25,11 +20,6 @@ Metrics/MethodLength:
 Naming/AccessorMethodName:
   Exclude:
     - lib/fio_api/list.rb
-
-# The token is stored in a class variable shared by the whole process.
-Style/ClassVars:
-  Exclude:
-    - lib/fio_api/request.rb
 
 Style/Documentation:
   Enabled: false
