@@ -5,6 +5,8 @@ module FioAPI
   # Deserializer responsible for response json deserializing. Should construct object with status attributes.
   #
   class ImportResponseDeserializer < HTTParty::Parser
+    include FioAPI::DeserializerHelpers
+
     attr_accessor :status
 
     # Parse json
@@ -14,7 +16,7 @@ module FioAPI
     #
     def parse
       deserialize super
-    rescue MultiXml::ParseError, JSON::ParserError
+    rescue *PARSE_ERRORS
       deserialize nil
     end
 
@@ -41,15 +43,17 @@ module FioAPI
     # == Returns:
     #   Status
     def deserialize_import(response_json)
-      return unexpected_response unless response_json && response_json['errorCode']
+      error_code = integer(response_json&.fetch('errorCode', nil))
+      return unexpected_response unless error_code
 
-      ids = as_array(response_json['idInstruction']).map(&:to_i)
+      status = response_json['status']
+      ids = as_array(response_json['idInstruction']).filter_map { |id| integer(id) }
       sums = deserialize_sums(as_array(nested_hash(response_json, 'sums')&.fetch('sum', nil)))
 
       FioAPI::Payments::Status.new(
-        status: response_json['status'],
-        error_code: response_json['errorCode'].to_i,
-        error_message: as_array(response_json['message']).join("\n"),
+        status: (status if status.is_a?(String)),
+        error_code: error_code,
+        error_message: as_array(response_json['message']).grep(String).join("\n"),
         id_instruction: ids.first.to_i,
         id_instructions: ids,
         sum_credit: single_currency_sum(sums, :credit),
@@ -66,7 +70,7 @@ module FioAPI
     #   Hash with sums by currency, e.g. { 'CZK' => { credit: 0.0, debet: 100.0 } }
     def deserialize_sums(sums_json)
       sums_json.grep(Hash).to_h do |sum|
-        [sum['id'], { credit: sum['sumCredit'].to_f, debet: sum['sumDebet'].to_f }]
+        [sum['id'].to_s, { credit: amount(sum['sumCredit']), debet: amount(sum['sumDebet']) }]
       end
     end
 
@@ -77,14 +81,14 @@ module FioAPI
       sums.empty? ? 0.0 : sums.values.first[type]
     end
 
-    # The parser returns a repeated element as an array, and a single one as its value
-    def as_array(value)
-      [value].flatten.compact
+    def integer(value)
+      return value if value.is_a?(Integer)
+
+      Integer(value, 10, exception: false) if value.is_a?(String)
     end
 
-    def nested_hash(hash, key)
-      value = hash[key] if hash.is_a?(Hash)
-      value if value.is_a?(Hash)
+    def amount(value)
+      value.is_a?(String) || value.is_a?(Numeric) ? value.to_f : 0.0
     end
   end
 end

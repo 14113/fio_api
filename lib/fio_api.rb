@@ -14,6 +14,7 @@ require 'fio_api/payments/status'
 require 'fio_api/payments/domestic'
 require 'fio_api/payments/xml/root'
 require 'fio_api/payments/xml/item'
+require 'fio_api/deserializers/helpers'
 require 'fio_api/deserializers/list_response_deserializer'
 require 'fio_api/deserializers/import_response_deserializer'
 

@@ -22,7 +22,7 @@ module FioAPI
     #
     # https://fioapi.fio.cz/v1/rest/periods/(token)/(date_from)/(date_to)/transactions.(format)
     def by_date_range(from_date, to_date)
-      fetch_and_deserialize_response("/periods/#{token}/#{from_date}/#{to_date}/transactions.json")
+      fetch_and_deserialize_response("/periods/#{token}/#{date_segment(from_date)}/#{date_segment(to_date)}/transactions.json")
     end
 
     # Allow request transactions by listing_id and year
@@ -38,7 +38,7 @@ module FioAPI
     #
     # https://fioapi.fio.cz/v1/rest/by-id/(token)/(year)/(id)/transactions.(format)
     def by_listing_id_and_year(listing_id, year)
-      fetch_and_deserialize_response("/by-id/#{token}/#{year}/#{listing_id}/transactions.json")
+      fetch_and_deserialize_response("/by-id/#{token}/#{segment(year)}/#{segment(listing_id)}/transactions.json")
     end
 
     # Allow request transactions from last request
@@ -62,7 +62,7 @@ module FioAPI
     #
     # https://fioapi.fio.cz/v1/rest/set-last-id/(token)/(id)/
     def set_last_fetch_id(transaction_id)
-      fetch_and_deserialize_response("/set-last-id/#{token}/#{transaction_id}/")
+      fetch_and_deserialize_response("/set-last-id/#{token}/#{segment(transaction_id)}/")
     end
 
     # Allow request to set last request date
@@ -76,7 +76,7 @@ module FioAPI
     #
     # https://fioapi.fio.cz/v1/rest/set-last-date/(token)/(rrrr-mm-dd)/
     def set_last_fetch_date(date)
-      fetch_and_deserialize_response("/set-last-date/#{token}/#{date}/")
+      fetch_and_deserialize_response("/set-last-date/#{token}/#{date_segment(date)}/")
     end
 
     private
@@ -93,11 +93,28 @@ module FioAPI
     #
     def fetch_and_deserialize_response(path)
       self.response = nil
-      self.request = FioAPI::Request.get(path, parser: ListResponseDeserializer)
+      self.request = get(path)
       raise FioAPI::ResponseError.from_response(request) unless request.code.between?(200, 299)
 
       self.response = request.parsed_response
       request
+    end
+
+    def get(path)
+      FioAPI::Request.get(path, parser: ListResponseDeserializer)
+    rescue URI::InvalidURIError
+      # The original error quotes the URL with the token, so it must not become the cause
+      raise FioAPI::InvalidRequestError, cause: nil
+    end
+
+    # Dates and times become YYYY-MM-DD, as the API expects
+    def date_segment(date)
+      segment(date.respond_to?(:strftime) ? date.strftime('%Y-%m-%d') : date)
+    end
+
+    # Escape a value, so that it can not break the URL or change its path
+    def segment(value)
+      URI.encode_uri_component(value.to_s)
     end
   end
 end

@@ -10,6 +10,20 @@ module FioAPI
     end
   end
 
+  # Raised when the API token contains characters that can not be used in a URL
+  class InvalidTokenError < Error
+    def initialize(message = 'Fio API token contains characters that can not be used in a URL')
+      super
+    end
+  end
+
+  # Raised when the parameters of a listing request can not be put into a URL
+  class InvalidRequestError < Error
+    def initialize(message = 'Fio API request could not be built from the given parameters')
+      super
+    end
+  end
+
   # Raised when the bank accepts a listing request but does not return valid JSON
   class InvalidJsonResponse < Error
     def initialize(message = 'Invalid JSON response')
