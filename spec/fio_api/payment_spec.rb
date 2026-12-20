@@ -138,6 +138,15 @@ describe FioAPI::Payment do
     expect(service.path).to eq '/import/?token=own&type=xml'
   end
 
+  it 'should use the global token set after it was created' do
+    FioAPI.token = 'changed'
+    expect(@service.path).to eq '/import/?token=changed&type=xml'
+  end
+
+  it 'should reject unknown options instead of using the global token' do
+    expect { FioAPI::Payment.new(@payment, tokne: 'own') }.to raise_error(ArgumentError)
+  end
+
   it 'should raise an error when its own token is empty' do
     expect { FioAPI::Payment.new(@payment, token: nil).import }.to raise_error(FioAPI::MissingTokenError)
   end

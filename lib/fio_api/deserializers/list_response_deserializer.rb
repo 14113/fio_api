@@ -29,6 +29,7 @@ module FioAPI
     #
     def deserialize(json)
       raise FioAPI::InvalidJsonResponse, json if json.is_a?(String)
+      raise FioAPI::InvalidJsonResponse unless json.nil? || json.is_a?(Hash)
 
       self.account = deserialize_account(json&.dig('accountStatement', 'info') || {})
       self.transactions = deserialize_transactions(json&.dig('accountStatement', 'transactionList', 'transaction'))

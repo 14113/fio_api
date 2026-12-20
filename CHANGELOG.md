@@ -4,7 +4,7 @@
 
 ### Breaking changes
 
-- `FioAPI::List` raises `FioAPI::ResponseError` when the bank responds with an HTTP error. Until now the result looked like an account without transactions. Too frequent requests raise `FioAPI::RateLimitError`, too many transactions `FioAPI::TooManyTransactionsError`, and transactions older than 90 days that are not unlocked `FioAPI::HistoryLockedError`.
+- `FioAPI::List` raises `FioAPI::ResponseError` when the bank responds with an HTTP error. Until now the result looked like an account without transactions. HTTP 409 (too frequent requests), 413 (too many transactions) and 422 (transactions older than 90 days that are not unlocked) have their own subclasses `FioAPI::RateLimitError`, `FioAPI::TooManyTransactionsError` and `FioAPI::HistoryLockedError`.
 - HTTP errors with an HTML or text body used to raise `FioAPI::InvalidJsonResponse`. They now raise `FioAPI::ResponseError` as well. If you rescue `InvalidJsonResponse`, rescue `FioAPI::Error` instead, which covers both.
 - A missing token raises `FioAPI::MissingTokenError` instead of `NameError`, and `FioAPI.token` returns `nil` when it was not set.
 - Invalid JSON in a successful response raises `FioAPI::InvalidJsonResponse` instead of `JSON::ParserError`.

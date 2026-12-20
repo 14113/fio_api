@@ -113,6 +113,9 @@ describe FioAPI::List do
       stub_bank(status: 200, body: '{"accountStatement":', headers: json)
       expect { @list.from_last_fetch }.to raise_error(FioAPI::InvalidJsonResponse)
 
+      stub_bank(status: 200, body: '[]', headers: json)
+      expect { @list.from_last_fetch }.to raise_error(FioAPI::InvalidJsonResponse)
+
       stub_bank(status: 200, body: '<html></html>', headers: { 'Content-Type' => 'text/html' })
       expect { @list.from_last_fetch }.to raise_error(FioAPI::InvalidJsonResponse)
     end
@@ -128,6 +131,10 @@ describe FioAPI::List do
   it 'should raise an error when there is no token' do
     FioAPI.token = nil
     expect { @list.from_last_fetch }.to raise_error(FioAPI::MissingTokenError)
+  end
+
+  it 'should reject unknown options instead of using the global token' do
+    expect { FioAPI::List.new(tokne: 'own') }.to raise_error(NoMethodError)
   end
 
   it 'should not fall back to the global token when its own one is empty' do

@@ -7,9 +7,12 @@ module FioAPI
 
     attr_accessor :request, :response, :payments
 
-    def initialize(payments, **options)
+    GLOBAL_TOKEN = Object.new.freeze
+    private_constant :GLOBAL_TOKEN
+
+    def initialize(payments, token: GLOBAL_TOKEN)
       @payments = [payments].flatten
-      self.token = options.fetch(:token) if options.key?(:token)
+      self.token = token unless token.equal?(GLOBAL_TOKEN)
     end
 
     def path
