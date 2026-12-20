@@ -87,6 +87,11 @@ Importing does not raise an error when the bank refuses the payments, so check t
   bundle install
   bundle exec rake          # Run specs and RuboCop
 
+Before a release, check the gem against the real Fio API with a token that can only read the account.
+The script only downloads transactions and takes about a minute:
+
+  FIO_TOKEN=... bundle exec ruby script/live_test.rb
+
 To release, bump the version in lib/fio_api/version.rb, describe the changes in CHANGELOG.md, commit both to master and run:
 
   bundle exec rake release  # Tag the version, push it and publish the gem to RubyGems

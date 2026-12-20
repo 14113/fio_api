@@ -1,6 +1,7 @@
 require 'nokogiri'
 require 'tempfile'
 require 'fio_api/version'
+require 'fio_api/core_ext/try_path'
 require 'fio_api/errors'
 require 'fio_api/token'
 require 'fio_api/base'

@@ -9,9 +9,12 @@
 - A missing token raises `FioAPI::MissingTokenError` instead of `NameError`, and `FioAPI.token` returns `nil` when it was not set.
 - Invalid JSON in a successful response raises `FioAPI::InvalidJsonResponse` instead of `JSON::ParserError`.
 - A failed import reports the actual HTTP status in `error_code`, which used to be always 500.
-- The gem no longer adds `try_path` to `Hash` and `NilClass`. Use `dig`.
 - Library files moved from `lib/base` to `lib/fio_api`. This only matters if you require them directly instead of `fio_api`.
 - Ruby 3.3 or newer is required.
+
+### Deprecated
+
+- `Hash#try_path` and `NilClass#try_path`, which the gem added to every application, print a warning once per process and will be removed in a future version. Use `dig`.
 
 ### Added
 
