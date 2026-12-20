@@ -1,5 +1,5 @@
-{<img src="https://travis-ci.org/14113/fio_api.svg?branch=master" alt="Build Status" />}[http://travis-ci.org/14113/fio_api]
-{<img src="https://codeclimate.com/badge.png" />}[https://codeclimate.com/github/14113/fio_api]
+{<img src="https://github.com/14113/fio_api/actions/workflows/ci.yml/badge.svg" alt="CI" />}[https://github.com/14113/fio_api/actions/workflows/ci.yml]
+
 = Fio API
 
 This project rocks and uses MIT-LICENSE.
@@ -12,7 +12,7 @@ This gem is a wrapper for Fio bank API.
   gem 'fio_api'
 
 === Setup API token
-  FioAPI.token = "8JSKJ823DN86YRH87UIRUI2363ND5xcr3"
+  FioAPI.token = "YOUR_FIO_API_TOKEN"
 
 === Request transactions in date range 2012-11-05 and 2012-12-26
   list = FioAPI::List.new                                         # Create new listing request
@@ -40,8 +40,12 @@ This gem is a wrapper for Fio bank API.
   list.response
 
 === Import domestic payments for authorization
-  payment = FioAPI::Payments::Domestic.new(:account_from, :currency, :amount, :account_to,
-          :bank_code, :ks, :vs, :ss, :date, :message_for_recipient, :comment)
+  payment = FioAPI::Payments::Domestic.new(
+    account_from: "1111111111", currency: "CZK", amount: 100.0,
+    account_to: "2222222222", bank_code: "2010", date: "2026-12-21",
+    ks: "0308", vs: "123456", ss: "1",                            # Optional
+    message_for_recipient: "Invoice 123456", comment: "Rent"      # Optional
+  )
   service = FioAPI::Payment.new [payment]                         # Pass one payment or array of payments
   service.import                                                  # Call API
   service.response                                                # Return deserialized response with status code etc.
@@ -55,4 +59,13 @@ This gem is a wrapper for Fio bank API.
 * Start a feature/bugfix branch.
 * Commit and push until you are happy with your contribution.
 * Make sure to add tests for it. This is important so I don't break it in a future version unintentionally.
-* Please try not to mess with the Rakefile, version, or history. If you want to have your own version, or is otherwise necessary, that is fine, but please isolate to its own commit so I can cherry-pick around it.
+* Please try not to mess with the version or history. If you want to have your own version, or is otherwise necessary, that is fine, but please isolate to its own commit so I can cherry-pick around it.
+
+== Development
+
+  bundle install
+  bundle exec rake          # Run specs and RuboCop
+
+To release, bump the version in lib/fio_api/version.rb, commit it to master and run:
+
+  bundle exec rake release  # Tag the version, push it and publish the gem to RubyGems

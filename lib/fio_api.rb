@@ -1,5 +1,7 @@
-require 'utils/hash'
+require 'nokogiri'
 require 'tempfile'
+require 'fio_api/version'
+require 'utils/hash'
 require 'base'
 require 'base/account'
 require 'base/transaction'
@@ -15,11 +17,6 @@ require 'base/deserializers/import_response_deserializer'
 require 'base/errors/invalid_json_response'
 
 module FioAPI
-  # == Returns:
-  # A string with current version of gem
-  #
-  VERSION = '0.0.11'.freeze
-
   # Set API token for requests
   #
   # == Parameters:

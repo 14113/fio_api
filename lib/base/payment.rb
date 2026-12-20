@@ -13,8 +13,8 @@ module FioAPI
 
     def import
       self.request ||= FioAPI::Request.post(path, headers: headers, body: { 'file' => file }, parser: FioAPI::ImportResponseDeserializer)
-      self.response ||= self.request.parsed_response
-      self.request
+      self.response ||= request.parsed_response
+      request
     end
 
     def success?

@@ -26,7 +26,7 @@ module FioAPI
     #   New object with account and transactions attributes
     #
     def deserialize(json)
-      raise FioAPI::InvalidJsonResponse.new(json) if json.is_a?(String)
+      raise FioAPI::InvalidJsonResponse, json if json.is_a?(String)
 
       self.account = deserialize_account(json.try_path('accountStatement', 'info'))
       self.transactions = deserialize_transactions(json.try_path('accountStatement', 'transactionList', 'transaction'))
@@ -69,25 +69,25 @@ module FioAPI
     def deserialize_transactions(transactions_json)
       Array(transactions_json).map do |trans_json|
         FioAPI::Transaction.new(
-          transaction_id:         trans_json.try_path('column22', 'value'),
-          date:                   trans_json.try_path('column0', 'value'),
-          amount:                 trans_json.try_path('column1', 'value'),
-          currency:               trans_json.try_path('column14', 'value'),
-          account:                trans_json.try_path('column2', 'value'),
-          account_name:           trans_json.try_path('column10', 'value'),
-          bank_code:              trans_json.try_path('column3', 'value'),
-          bank_name:              trans_json.try_path('column12', 'value'),
-          ks:                     trans_json.try_path('column4', 'value'),
-          vs:                     trans_json.try_path('column5', 'value'),
-          ss:                     trans_json.try_path('column6', 'value'),
-          user_identification:    trans_json.try_path('column7', 'value'),
-          message_for_recipient:  trans_json.try_path('column16', 'value'),
-          transaction_type:       trans_json.try_path('column8', 'value'),
-          sender:                 trans_json.try_path('column9', 'value'),
-          detail_info:            trans_json.try_path('column18', 'value'),
-          comment:                trans_json.try_path('column25', 'value'),
-          bic:                    trans_json.try_path('column26', 'value'),
-          action_id:              trans_json.try_path('column17', 'value')
+          transaction_id: trans_json.try_path('column22', 'value'),
+          date: trans_json.try_path('column0', 'value'),
+          amount: trans_json.try_path('column1', 'value'),
+          currency: trans_json.try_path('column14', 'value'),
+          account: trans_json.try_path('column2', 'value'),
+          account_name: trans_json.try_path('column10', 'value'),
+          bank_code: trans_json.try_path('column3', 'value'),
+          bank_name: trans_json.try_path('column12', 'value'),
+          ks: trans_json.try_path('column4', 'value'),
+          vs: trans_json.try_path('column5', 'value'),
+          ss: trans_json.try_path('column6', 'value'),
+          user_identification: trans_json.try_path('column7', 'value'),
+          message_for_recipient: trans_json.try_path('column16', 'value'),
+          transaction_type: trans_json.try_path('column8', 'value'),
+          sender: trans_json.try_path('column9', 'value'),
+          detail_info: trans_json.try_path('column18', 'value'),
+          comment: trans_json.try_path('column25', 'value'),
+          bic: trans_json.try_path('column26', 'value'),
+          action_id: trans_json.try_path('column17', 'value')
         )
       end
     end
