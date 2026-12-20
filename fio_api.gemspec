@@ -15,12 +15,13 @@ Gem::Specification.new do |spec|
 
   spec.metadata = {
     'source_code_uri' => spec.homepage,
-    'bug_tracker_uri' => "#{spec.homepage}/issues"
+    'bug_tracker_uri' => "#{spec.homepage}/issues",
+    'changelog_uri' => "#{spec.homepage}/blob/master/CHANGELOG.md"
   }
 
   spec.required_ruby_version = '>= 3.3'
 
-  spec.files = Dir.chdir(__dir__) { Dir['lib/**/*.rb'] + %w[LICENSE.txt README.rdoc] }
+  spec.files = Dir.chdir(__dir__) { Dir['lib/**/*.rb'] + %w[CHANGELOG.md LICENSE.txt README.rdoc] }
   spec.extra_rdoc_files = %w[LICENSE.txt README.rdoc]
   spec.require_paths = ['lib']
 

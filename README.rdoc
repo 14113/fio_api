@@ -4,7 +4,7 @@
 
 This project rocks and uses MIT-LICENSE.
 
-This gem is a wrapper for Fio bank API.
+This gem is a wrapper for Fio bank API. It requires Ruby 3.3 or newer.
 
 == Usage
 
@@ -13,6 +13,10 @@ This gem is a wrapper for Fio bank API.
 
 === Setup API token
   FioAPI.token = "YOUR_FIO_API_TOKEN"
+
+To work with more accounts, give each object its own token:
+  FioAPI::List.new(token: "TOKEN_OF_ACCOUNT")
+  FioAPI::Payment.new([payment], token: "TOKEN_OF_ACCOUNT")
 
 === Request transactions in date range 2012-11-05 and 2012-12-26
   list = FioAPI::List.new                                         # Create new listing request
@@ -39,6 +43,19 @@ This gem is a wrapper for Fio bank API.
   list.set_last_fetch_date(Date.new(2012,11,05))
   list.response
 
+=== Handle errors
+Listing requests raise an error when the bank refuses them. All errors inherit from FioAPI::Error.
+  begin
+    list.from_last_fetch
+  rescue FioAPI::RateLimitError                                   # The bank allows one request per token every 30 seconds
+  rescue FioAPI::HistoryLockedError                               # Transactions older than 90 days have to be unlocked in internet banking
+  rescue FioAPI::TooManyTransactionsError                         # More than 50 000 transactions, request a shorter period
+  rescue FioAPI::ResponseError => e                               # Any other HTTP error
+    e.http_status                                                 # => 500
+    e.error_code                                                  # Error code sent by the bank or nil
+    e.message
+  end
+
 === Import domestic payments for authorization
   payment = FioAPI::Payments::Domestic.new(
     account_from: "1111111111", currency: "CZK", amount: 100.0,
@@ -49,7 +66,11 @@ This gem is a wrapper for Fio bank API.
   service = FioAPI::Payment.new [payment]                         # Pass one payment or array of payments
   service.import                                                  # Call API
   service.response                                                # Return deserialized response with status code etc.
-  service.success?                                                # => true / false
+  service.accepted?                                               # => true when the bank accepted the payments, even with a warning
+  service.success?                                                # => true when the bank accepted them without a warning
+  service.response.status.error_message                           # Reason of a failure
+
+Importing does not raise an error when the bank refuses the payments, so check the result. Do not send accepted payments again.
 
 == Contributing to fio_api
 
@@ -66,6 +87,6 @@ This gem is a wrapper for Fio bank API.
   bundle install
   bundle exec rake          # Run specs and RuboCop
 
-To release, bump the version in lib/fio_api/version.rb, commit it to master and run:
+To release, bump the version in lib/fio_api/version.rb, describe the changes in CHANGELOG.md, commit both to master and run:
 
   bundle exec rake release  # Tag the version, push it and publish the gem to RubyGems
