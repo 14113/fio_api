@@ -7,15 +7,8 @@ module FioAPI
     base_uri 'https://fioapi.fio.cz/v1/rest/'
 
     class << self
-      # Reader for token
-      def token
-        @@token
-      end
-
-      # Setter for token
-      def token=(token)
-        @@token = token
-      end
+      # Default token for all requests
+      attr_accessor :token
     end
   end
 end

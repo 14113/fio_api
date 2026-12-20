@@ -1,11 +1,6 @@
 AllCops:
   NewCops: disable
   SuggestExtensions: false
-  TargetRubyVersion: 3.3
-
-# The minimum supported Ruby version has not been decided yet.
-Gemspec/RequiredRubyVersion:
-  Enabled: false
 
 Layout/HashAlignment:
   EnforcedColonStyle:
@@ -24,12 +19,7 @@ Metrics/MethodLength:
 # set_last_fetch_id and set_last_fetch_date are public API.
 Naming/AccessorMethodName:
   Exclude:
-    - lib/base/list.rb
-
-# The token is stored in a class variable shared by the whole process.
-Style/ClassVars:
-  Exclude:
-    - lib/base/request.rb
+    - lib/fio_api/list.rb
 
 Style/Documentation:
   Enabled: false

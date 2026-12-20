@@ -1,6 +1,12 @@
 module FioAPI
   # Base class for request to transactions listing and account information
+  #
+  # Uses FioAPI.token unless it gets its own one: FioAPI::List.new(token: '...')
+  #
+  # All requests raise FioAPI::ResponseError if the bank responds with an HTTP error.
   class List < FioAPI::Base
+    include FioAPI::Token
+
     attr_accessor :request, :response
 
     # Allow request transactions in date range
@@ -16,7 +22,7 @@ module FioAPI
     #
     # https://fioapi.fio.cz/v1/rest/periods/(token)/(date_from)/(date_to)/transactions.(format)
     def by_date_range(from_date, to_date)
-      fetch_and_deserialize_response("/periods/#{FioAPI.token}/#{from_date}/#{to_date}/transactions.json")
+      fetch_and_deserialize_response("/periods/#{token}/#{from_date}/#{to_date}/transactions.json")
     end
 
     # Allow request transactions by listing_id and year
@@ -32,7 +38,7 @@ module FioAPI
     #
     # https://fioapi.fio.cz/v1/rest/by-id/(token)/(year)/(id)/transactions.(format)
     def by_listing_id_and_year(listing_id, year)
-      fetch_and_deserialize_response("/by-id/#{FioAPI.token}/#{year}/#{listing_id}/transactions.json")
+      fetch_and_deserialize_response("/by-id/#{token}/#{year}/#{listing_id}/transactions.json")
     end
 
     # Allow request transactions from last request
@@ -42,7 +48,7 @@ module FioAPI
     #
     # https://fioapi.fio.cz/v1/rest/last/(token)/transactions.(format)
     def from_last_fetch
-      fetch_and_deserialize_response("/last/#{FioAPI.token}/transactions.json")
+      fetch_and_deserialize_response("/last/#{token}/transactions.json")
     end
 
     # Allow request to set last transaction_id
@@ -56,7 +62,7 @@ module FioAPI
     #
     # https://fioapi.fio.cz/v1/rest/set-last-id/(token)/(id)/
     def set_last_fetch_id(transaction_id)
-      fetch_and_deserialize_response("/set-last-id/#{FioAPI.token}/#{transaction_id}/")
+      fetch_and_deserialize_response("/set-last-id/#{token}/#{transaction_id}/")
     end
 
     # Allow request to set last request date
@@ -70,7 +76,7 @@ module FioAPI
     #
     # https://fioapi.fio.cz/v1/rest/set-last-date/(token)/(rrrr-mm-dd)/
     def set_last_fetch_date(date)
-      fetch_and_deserialize_response("/set-last-date/#{FioAPI.token}/#{date}/")
+      fetch_and_deserialize_response("/set-last-date/#{token}/#{date}/")
     end
 
     private
@@ -86,7 +92,10 @@ module FioAPI
     #   List insatnce with account info and transactions list
     #
     def fetch_and_deserialize_response(path)
+      self.response = nil
       self.request = FioAPI::Request.get(path, parser: ListResponseDeserializer)
+      raise FioAPI::ResponseError.from_response(request) unless request.code.between?(200, 299)
+
       self.response = request.parsed_response
       request
     end
