@@ -1,3 +1,4 @@
+require 'nokogiri'
 require 'tempfile'
 require 'fio_api/version'
 require 'utils/hash'
