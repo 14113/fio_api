@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        ruby: ['3.3', '3.4', '4.0']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ matrix.ruby }}
+          bundler-cache: true
+      - run: bundle exec rake spec
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+          bundler-cache: true
+      - run: bundle exec rake rubocop
+
+  # Installs the built gem without any development dependencies, so a file
+  # missing from the package or an undeclared dependency fails here.
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+      - run: gem build fio_api.gemspec --output fio_api.gem
+      - run: gem install ./fio_api.gem --no-document
+      - name: Build payment XML with the installed gem
+        working-directory: ${{ runner.temp }}
+        run: |
+          ruby -e '
+            require "fio_api"
+            payment = FioAPI::Payments::Domestic.new(amount: 1)
+            puts FioAPI::Payments::Xml::Root.new([payment]).build
+          '

@@ -1,15 +1,11 @@
 # frozen_string_literal: true
 
-source 'http://rubygems.org'
+source 'https://rubygems.org'
 
-gem 'httparty', '>= 0.16.2'
+gemspec
 
-group :development do
-  gem 'bundler', '>= 1.10.6'
-  gem 'jeweler', '>= 2.1.1'
-  gem 'rdoc', '>= 4.2.0'
-  gem 'rspec'
-  gem 'rspec-mocks', '>= 3.4.0'
-  gem 'vcr'
-  gem 'webmock'
-end
+gem 'rake', '~> 13.0'
+gem 'rspec', '~> 3.13'
+gem 'rubocop', '~> 1.93'
+gem 'vcr', '~> 6.4'
+gem 'webmock', '~> 5.1'
