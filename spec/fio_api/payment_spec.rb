@@ -70,4 +70,75 @@ describe FioAPI::Payment do
       expect(@service.path).to eq "/import/?token=#{FioAPI.token}&type=xml"
     end
   end
+
+  context 'with a stubbed response' do
+    def import(body, status: 200, type: 'text/xml')
+      stub_request(:post, "https://fioapi.fio.cz/v1/rest/import/?token=#{FioAPI.token}&type=xml")
+        .to_return(status: status, body: body, headers: { 'Content-Type' => type })
+      @service.import
+      @service.response.status
+    end
+
+    def result(xml)
+      "<responseImport><result>#{xml}</result></responseImport>"
+    end
+
+    it 'should read repeated elements of an accepted import' do
+      status = import(result('<errorCode>0</errorCode><idInstruction>1</idInstruction><idInstruction>2</idInstruction><status>ok</status>' \
+                             '<message>First</message><message>Second</message><sums>' \
+                             '<sum id="CZK"><sumCredit>0</sumCredit><sumDebet>1.5</sumDebet></sum>' \
+                             '<sum id="EUR"><sumCredit>0</sumCredit><sumDebet>2.0</sumDebet></sum></sums>'))
+
+      expect(@service).to be_success
+      expect(status).to have_attributes(
+        id_instruction: 1, id_instructions: [1, 2], error_message: "First\nSecond", sum_credit: nil, sum_debet: nil,
+        sums: { 'CZK' => { credit: 0.0, debet: 1.5 }, 'EUR' => { credit: 0.0, debet: 2.0 } }
+      )
+    end
+
+    it 'should be accepted when the bank only sends a warning' do
+      import(result('<errorCode>2</errorCode><status>warning</status>'))
+
+      expect(@service).to be_accepted
+      expect(@service).not_to be_success
+    end
+
+    it 'should not be accepted when the bank sends an error' do
+      import(result('<errorCode>1</errorCode><status>error</status>'))
+
+      expect(@service).not_to be_accepted
+      expect(@service).not_to be_success
+    end
+
+    {
+      'an HTML page' => ['<html>Maintenance</html>', 'text/html'],
+      'a result without an error code' => ['<responseImport><result><status>error</status></result></responseImport>', 'text/xml'],
+      'incomplete XML' => ['<responseImport><result>', 'text/xml'],
+      'an empty body' => ['', 'text/xml']
+    }.each do |name, (body, type)|
+      it "should not be accepted when the bank returns #{name}" do
+        status = import(body, type: type)
+
+        expect(@service).not_to be_accepted
+        expect(@service).not_to be_success
+        expect(status).to have_attributes(error_code: 500, error_message: 'Fio API returned an unexpected response')
+      end
+    end
+
+    it 'should report the HTTP status and reason when the bank refuses the request' do
+      status = import('', status: 409)
+
+      expect(@service).not_to be_success
+      expect(status).to have_attributes(error_code: 409, error_message: /every 30 seconds/)
+    end
+  end
+
+  it 'should send the import with its own token' do
+    service = FioAPI::Payment.new(@payment, token: 'own')
+    expect(service.path).to eq '/import/?token=own&type=xml'
+  end
+
+  it 'should raise an error when its own token is empty' do
+    expect { FioAPI::Payment.new(@payment, token: nil).import }.to raise_error(FioAPI::MissingTokenError)
+  end
 end
