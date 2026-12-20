@@ -24,12 +24,12 @@ Metrics/MethodLength:
 # set_last_fetch_id and set_last_fetch_date are public API.
 Naming/AccessorMethodName:
   Exclude:
-    - lib/base/list.rb
+    - lib/fio_api/list.rb
 
 # The token is stored in a class variable shared by the whole process.
 Style/ClassVars:
   Exclude:
-    - lib/base/request.rb
+    - lib/fio_api/request.rb
 
 Style/Documentation:
   Enabled: false
