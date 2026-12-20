@@ -90,8 +90,8 @@ Importing does not raise an error when the bank refuses the payments, so check t
   bundle install
   bundle exec rake          # Run specs and RuboCop
 
-Before a release, check the gem against the real Fio API with a token that can only read the account.
-The script only downloads transactions and takes about a minute:
+Before a release, check the gem against the real Fio API. Use a token made only for this test, with the right
+to read the account only, because the script moves the token's download marker. It takes about four minutes:
 
   FIO_TOKEN=... bundle exec ruby script/live_test.rb
 
