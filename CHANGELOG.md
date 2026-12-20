@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.1.1
+
+### Security
+
+- An exception message could contain the API token. This happened when `by_date_range` got a `Time` instead of a `Date`, or when the token had a trailing newline, e.g. after reading it from a file. Tokens are now stripped of surrounding whitespace, a token with characters that can not be used in a URL raises `FioAPI::InvalidTokenError`, and request parameters are formatted and escaped. If a URL still can not be built, `FioAPI::InvalidRequestError` is raised without the original error.
+- `inspect` of `FioAPI::List` and `FioAPI::Payment` no longer shows the token.
+- Redirects are no longer followed. A redirect could send the payment XML to another host. A redirect response is now treated like an HTTP error.
+- The uploaded payment XML is deleted right after the request instead of staying in a temporary file until garbage collection.
+- `FioAPI::InvalidJsonResponse` no longer contains the response body, which could hold account data.
+- The minimum HTTParty version is 0.24, which fixes known vulnerabilities. They could not be exploited through this gem.
+
+### Fixed
+
+- A malformed import response raised `NameError` unless `multi_xml` had been loaded before. It now gives a result that is not `accepted?`.
+- `success?` and `accepted?` require a numeric error code and a matching status, so a result such as code 0 with status `fatal` is no longer a success.
+- A successful listing response without a statement, e.g. XML, raises `FioAPI::InvalidJsonResponse` instead of looking like an empty statement or raising `TypeError`.
+
 ## 0.1.0
 
 ### Breaking changes

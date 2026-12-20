@@ -14,7 +14,8 @@ This gem is a wrapper for Fio bank API. It requires Ruby 3.3 or newer.
 === Setup API token
   FioAPI.token = "YOUR_FIO_API_TOKEN"
 
-To work with more accounts, give each object its own token:
+The global token is meant for an application with one account. Changing it while other threads make requests can send them with the wrong token.
+To work with more accounts, give each object its own token instead:
   FioAPI::List.new(token: "TOKEN_OF_ACCOUNT")
   FioAPI::Payment.new([payment], token: "TOKEN_OF_ACCOUNT")
 
@@ -42,6 +43,8 @@ To work with more accounts, give each object its own token:
   list = FioAPI::List.new
   list.set_last_fetch_date(Date.new(2012,11,05))
   list.response
+
+Request URLs contain the token, because the Fio API requires it there. Do not enable HTTParty's logger or debug_output for FioAPI::Request.
 
 === Handle errors
 Listing requests raise an error when the bank refuses them. All errors inherit from FioAPI::Error.
