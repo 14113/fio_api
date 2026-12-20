@@ -1,7 +1,6 @@
 require 'nokogiri'
 require 'tempfile'
 require 'fio_api/version'
-require 'utils/hash'
 require 'fio_api/base'
 require 'fio_api/account'
 require 'fio_api/transaction'

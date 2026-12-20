@@ -28,8 +28,8 @@ module FioAPI
     def deserialize(json)
       raise FioAPI::InvalidJsonResponse, json if json.is_a?(String)
 
-      self.account = deserialize_account(json.try_path('accountStatement', 'info'))
-      self.transactions = deserialize_transactions(json.try_path('accountStatement', 'transactionList', 'transaction'))
+      self.account = deserialize_account(json&.dig('accountStatement', 'info') || {})
+      self.transactions = deserialize_transactions(json&.dig('accountStatement', 'transactionList', 'transaction'))
       self
     end
 
@@ -43,20 +43,20 @@ module FioAPI
     #   Account object
     def deserialize_account(account_json)
       FioAPI::Account.new(
-        account_id:       account_json.try_path('accountId'),
-        bank_id:          account_json.try_path('bankId'),
-        currency:         account_json.try_path('currency'),
-        iban:             account_json.try_path('iban'),
-        bic:              account_json.try_path('bic'),
-        opening_balance:  account_json.try_path('openingBalance'),
-        closing_balance:  account_json.try_path('closingBalance'),
-        date_start:       account_json.try_path('dateStart'),
-        date_end:         account_json.try_path('dateEnd'),
-        year_list:        account_json.try_path('yearList'),
-        id_list:          account_json.try_path('idList'),
-        id_from:          account_json.try_path('idFrom'),
-        id_to:            account_json.try_path('idTo'),
-        id_last_download: account_json.try_path('idLastDownload')
+        account_id:       account_json.dig('accountId'),
+        bank_id:          account_json.dig('bankId'),
+        currency:         account_json.dig('currency'),
+        iban:             account_json.dig('iban'),
+        bic:              account_json.dig('bic'),
+        opening_balance:  account_json.dig('openingBalance'),
+        closing_balance:  account_json.dig('closingBalance'),
+        date_start:       account_json.dig('dateStart'),
+        date_end:         account_json.dig('dateEnd'),
+        year_list:        account_json.dig('yearList'),
+        id_list:          account_json.dig('idList'),
+        id_from:          account_json.dig('idFrom'),
+        id_to:            account_json.dig('idTo'),
+        id_last_download: account_json.dig('idLastDownload')
       )
     end
 
@@ -69,25 +69,25 @@ module FioAPI
     def deserialize_transactions(transactions_json)
       Array(transactions_json).map do |trans_json|
         FioAPI::Transaction.new(
-          transaction_id: trans_json.try_path('column22', 'value'),
-          date: trans_json.try_path('column0', 'value'),
-          amount: trans_json.try_path('column1', 'value'),
-          currency: trans_json.try_path('column14', 'value'),
-          account: trans_json.try_path('column2', 'value'),
-          account_name: trans_json.try_path('column10', 'value'),
-          bank_code: trans_json.try_path('column3', 'value'),
-          bank_name: trans_json.try_path('column12', 'value'),
-          ks: trans_json.try_path('column4', 'value'),
-          vs: trans_json.try_path('column5', 'value'),
-          ss: trans_json.try_path('column6', 'value'),
-          user_identification: trans_json.try_path('column7', 'value'),
-          message_for_recipient: trans_json.try_path('column16', 'value'),
-          transaction_type: trans_json.try_path('column8', 'value'),
-          sender: trans_json.try_path('column9', 'value'),
-          detail_info: trans_json.try_path('column18', 'value'),
-          comment: trans_json.try_path('column25', 'value'),
-          bic: trans_json.try_path('column26', 'value'),
-          action_id: trans_json.try_path('column17', 'value')
+          transaction_id: trans_json.dig('column22', 'value'),
+          date: trans_json.dig('column0', 'value'),
+          amount: trans_json.dig('column1', 'value'),
+          currency: trans_json.dig('column14', 'value'),
+          account: trans_json.dig('column2', 'value'),
+          account_name: trans_json.dig('column10', 'value'),
+          bank_code: trans_json.dig('column3', 'value'),
+          bank_name: trans_json.dig('column12', 'value'),
+          ks: trans_json.dig('column4', 'value'),
+          vs: trans_json.dig('column5', 'value'),
+          ss: trans_json.dig('column6', 'value'),
+          user_identification: trans_json.dig('column7', 'value'),
+          message_for_recipient: trans_json.dig('column16', 'value'),
+          transaction_type: trans_json.dig('column8', 'value'),
+          sender: trans_json.dig('column9', 'value'),
+          detail_info: trans_json.dig('column18', 'value'),
+          comment: trans_json.dig('column25', 'value'),
+          bic: trans_json.dig('column26', 'value'),
+          action_id: trans_json.dig('column17', 'value')
         )
       end
     end
