@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.2.0
+
+An import of payments now has three results: accepted, rejected and unknown. **Payments with an unknown result must not be sent again before checking them in the bank**, because it may have accepted them.
+
+### Breaking changes
+
+- `FioAPI::Payment#import` raises `FioAPI::UnknownImportResultError` when it is not known whether the bank accepted the payments. Until now most of these results only were not `accepted?`, the same as a rejection, so payments that the bank had accepted could be sent again. The result is unknown for:
+  - an empty, incomplete or unreadable response, e.g. an HTML page of a gateway
+  - a result without a valid error code and status, or with ones that contradict each other
+  - a redirect and every HTTP error except 404 and 409, which the bank documents as a refused import. This includes HTTP 500, which the bank also returns for an invalid token.
+  - a timeout or a connection lost after the request was made. These used to raise errors such as `Net::ReadTimeout`. If you rescue them, rescue `FioAPI::UnknownImportResultError` instead. `Net::OpenTimeout`, `Errno::ECONNREFUSED` and `SocketError` are still raised unchanged, because nothing was sent.
+- After an unknown result, `success?` and `accepted?` raise the same error instead of returning `false`.
+- Calling `import` again after an unknown result raises the same error. It used to send the payments again if the first request had ended with a network error. Create a new `FioAPI::Payment` to send them again.
+
+### Added
+
+- `FioAPI::Payment#rejected?` is true when the bank did not accept any of the payments, so they can be sent again.
+
+### Upgrading
+
+- Rescue `FioAPI::UnknownImportResultError` around `import`, and do not retry it automatically.
+- Use `rejected?` or `accepted?` to decide whether to send payments again, not `success?`. It is also `false` for payments accepted with a warning.
+
 ## 0.1.1
 
 ### Security

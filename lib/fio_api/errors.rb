@@ -31,6 +31,38 @@ module FioAPI
     end
   end
 
+  # Raised when it is not known whether the bank accepted an import of payments, e.g. because of a timeout,
+  # an HTTP error or an unreadable response.
+  #
+  # The bank may have accepted the payments, so they must not be sent again before checking them there.
+  # The error exposes neither the payments, the response nor the original error, which could contain the token.
+  class UnknownImportResultError < Error
+    attr_reader :http_status
+
+    # == Parameters:
+    # http_status::
+    #   HTTP status of the response, nil if there was none
+    # reason::
+    #   Name of the error that interrupted the request, nil if the bank responded
+    #
+    def initialize(http_status: nil, reason: nil)
+      @http_status = http_status
+      super("The result of the import is unknown (#{describe(http_status) || reason || 'no response'}). " \
+            'The bank may have accepted the payments, check them in Fio internet banking before sending them again')
+    end
+
+    private
+
+    def describe(http_status)
+      case http_status
+      when nil then nil
+      when 200..299 then "HTTP #{http_status} without a clear result"
+      when 500 then 'HTTP 500, which can also mean an invalid token'
+      else "HTTP #{http_status}"
+      end
+    end
+  end
+
   # Raised when the bank responds to a listing request with an HTTP error.
   #
   # The error does not expose the request, because its URL contains the API token.

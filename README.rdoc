@@ -67,13 +67,29 @@ Listing requests raise an error when the bank refuses them. All errors inherit f
     message_for_recipient: "Invoice 123456", comment: "Rent"      # Optional
   )
   service = FioAPI::Payment.new [payment]                         # Pass one payment or array of payments
-  service.import                                                  # Call API
-  service.response                                                # Return deserialized response with status code etc.
-  service.accepted?                                               # => true when the bank accepted the payments, even with a warning
-  service.success?                                                # => true when the bank accepted them without a warning
-  service.response.status.error_message                           # Reason of a failure
+  begin
+    service.import                                                # Call API
+    if service.accepted?                                          # The bank accepted the payments, even if with a warning
+      service.response.status.id_instruction                      # Id of the batch in the bank
+    else                                                          # The bank rejected them, the same as service.rejected?
+      service.response.status.error_message                       # Reason of the rejection
+    end
+  rescue FioAPI::UnknownImportResultError => e                    # The bank may or may not have accepted the payments
+    e.http_status                                                 # => 502, or nil if there was no response
+    e.message
+  end
 
-Importing does not raise an error when the bank refuses the payments, so check the result. Do not send accepted payments again.
+An import has three possible results:
+
+[Accepted] <tt>accepted?</tt> is true. Do not send the payments again. <tt>success?</tt> is true only if there was no warning, so do not use it to decide whether to send them again.
+[Rejected] <tt>rejected?</tt> is true. The bank did not accept any of the payments, so you can correct them and send them again.
+[Unknown] <tt>import</tt> raises FioAPI::UnknownImportResultError, and so do <tt>accepted?</tt>, <tt>rejected?</tt> and <tt>success?</tt> after it. The bank may have accepted the payments, only its answer got lost.
+
+<b>Never send payments with an unknown result again before checking them in the bank.</b> Look in the internet banking for a batch that waits for authorization, and also for payments that somebody has already authorized. Do not retry the import automatically.
+
+The result is unknown after a timeout or a lost connection, for an empty, incomplete or unreadable response, and for every redirect and HTTP error except 404 (wrong request) and 409 (more than one request per token in 30 seconds), which the bank documents as a refused import. The bank also returns HTTP 500 for an invalid or inactive token, but it can not be told apart from a failure inside the bank. If you get it every time, check the token.
+
+Net::OpenTimeout, Errno::ECONNREFUSED and SocketError are raised unchanged. They mean that the connection was not made and nothing was sent, so you can call <tt>import</tt> again. In all other cases one FioAPI::Payment sends its payments only once, so create a new one to send them again.
 
 == Contributing to fio_api
 
