@@ -11,12 +11,14 @@ module FioAPI
 
     # Parse json
     #
+    # Parsers raise various errors for a broken body, and all of them mean an unexpected response.
+    #
     # == Returns:
     #   Should return new deserialized object
     #
     def parse
       deserialize super
-    rescue *PARSE_ERRORS
+    rescue StandardError
       deserialize nil
     end
 
